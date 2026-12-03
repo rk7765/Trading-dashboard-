@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -8,40 +7,75 @@
 <style>
 body{background:#101827;color:white;font-family:Arial;text-align:center;padding:15px}
 h1{color:#f5c542}
-.card{background:#1e293b;padding:22px;margin:15px 0;border-radius:12px}
-.price{color:#22c55e;font-size:23px}
-p{color:#cbd5e1}
+.card{background:#1e293b;padding:20px;margin:14px 0;border-radius:12px}
+.price{font-size:25px;color:#22c55e;font-weight:bold}
+.status{color:#94a3b8;font-size:13px}
 </style>
 </head>
 <body>
 <h1>🥇 RAKIB TRADING</h1>
-<p>Gold | Bitcoin | Forex | Oil</p>
-<div class="card">
-<h2>🥇 GOLD</h2>
-<h3>XAUUSD</h3>
-<p>Gold Market</p>
-<div class="price">Demo Market</div>
-</div>
-<div class="card">
-<h2>₿ BITCOIN</h2>
-<h3>BTCUSD</h3>
-<p>Crypto Market</p>
-<div class="price">Demo Market</div>
-</div>
-<div class="card">
-<h2>💵 FOREX</h2>
-<h3>EURUSD</h3>
-<p>Currency Market</p>
-<div class="price">Demo Market</div>
-</div>
-<div class="card">
-<h2>🛢️ OIL</h2>
-<h3>USOIL</h3>
-<p>Oil Market</p>
-<div class="price">Demo Market</div>
-</div>
-<h2>Market Analysis</h2>
-<p>Gold | Bitcoin | Forex | Oil</p>
+<p>LIVE MARKET WATCH</p>
+<div id="market"></div>
+<p id="updated">Loading prices...</p>
+<p>Informational market data only</p>
 <p>RAKIB TRADING © 2026</p>
+
+<script>
+const assets=[
+ ["GOLD","XAUUSD","🥇",2],
+ ["BITCOIN","BTCUSD","₿",2],
+ ["FOREX","EURUSD","💵",5],
+ ["OIL","USOIL","🛢️",2]
+];
+
+const market=document.getElementById("market");
+
+assets.forEach(a=>{
+ market.innerHTML+=`
+ <div class="card">
+ <h2>${a[2]} ${a[0]}</h2>
+ <p>${a[1]}</p>
+ <div class="price" id="${a[1]}">Loading...</div>
+ <p class="status" id="s-${a[1]}">Connecting...</p>
+ </div>`;
+});
+
+async function updatePrices(){
+ for(const a of assets){
+  const symbol=a[1];
+  try{
+   const r=await fetch(
+    "https://biquote.io/api/"+symbol
+   );
+   if(!r.ok) throw new Error("Unavailable");
+   const d=await r.json();
+   const price=d.mid ?? ((d.bid+d.ask)/2);
+   if(typeof price!=="number") throw new Error("No price");
+
+   document.getElementById(symbol).textContent=
+    price.toLocaleString("en-US",{
+     minimumFractionDigits:a[3],
+     maximumFractionDigits:a[3]
+    });
+
+   let status=d.marketState==="closed"
+    ?"Market closed"
+    :d.stale?"Last known price":"LIVE";
+
+   document.getElementById("s-"+symbol).textContent=
+    status+" | "+(d.timestamp||"Time unavailable");
+  }catch(e){
+   document.getElementById(symbol).textContent="Unavailable";
+   document.getElementById("s-"+symbol).textContent=
+    "Price feed unavailable";
+  }
+ }
+ document.getElementById("updated").textContent=
+  "Last checked: "+new Date().toLocaleTimeString();
+}
+
+updatePrices();
+setInterval(updatePrices,30000);
+</script>
 </body>
 </html>
