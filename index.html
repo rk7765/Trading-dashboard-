@@ -22,6 +22,34 @@ h1{color:#f5c542}
 <p>Market data is indicative, not trading advice.</p>
 <p>RAKIB TRADING © 2026</p>
 
+
+async function bitcoinFlow(){
+ try{
+  const r=await fetch(
+   "https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT"
+  );
+  if(!r.ok) throw new Error("API error");
+  const d=await r.json();
+
+  const total=Number(d.volume);
+  const buy=Number(d.takerBuyBaseVolume);
+  const sell=total-buy;
+
+  if(!Number.isFinite(buy)||total<=0) throw new Error("No data");
+
+  document.getElementById("btc-buy").textContent=
+   "BUY: "+(buy/total*100).toFixed(2)+"%";
+  document.getElementById("btc-sell").textContent=
+   "SELL: "+(sell/total*100).toFixed(2)+"%";
+  document.getElementById("btc-time").textContent=
+   "Updated: "+new Date().toLocaleTimeString();
+ }catch(e){
+  document.getElementById("btc-buy").textContent="BUY: Unavailable";
+  document.getElementById("btc-sell").textContent="SELL: Unavailable";
+ }
+}
+bitcoinFlow();
+setInterval(bitcoinFlow,30000);
 <script>
 const assets=[
  ["GOLD","XAUUSD","🥇",2],
