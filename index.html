@@ -85,6 +85,20 @@ setInterval(updatePrices,30000);
 <p>SELL: <span style="color:#ef4444">50%</span></p>
 <p>Market sentiment: NEUTRAL</p>
 </div>
+
+<div class="card">
+<h2>📈 MARKET TREND</h2>
+<p>GOLD: Live price feed</p>
+<p>BITCOIN: Live price feed</p>
+<p>FOREX: Live price feed</p>
+<p>OIL: Live price feed</p>
+<p id="trend-time">Checking...</p>
+</div>
+<script>
+document.getElementById("trend-time").innerText =
+"Last checked: " + new Date().toLocaleTimeString();
+</script>
+</body>
 </body>
 </body>
 </html>
